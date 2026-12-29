@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#101a1c"><meta name="description" content="Pal Frontier — a 3D open-world survival adventure">
+  <title>PAL FRONTIER</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="ui.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Pal Frontier game world"></canvas>
+  <div id="vignette"></div>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">✦</div><div><b>PAL <span>FRONTIER</span></b><small>WILDLANDS EXPEDITION</small></div></div>
+    <div class="region-pill"><i></i><span id="regionName">GREENWILD EXPANSE</span><small id="weather">CLEAR · DAY 1</small></div>
+    <div class="header-actions"><button id="mapBtn" class="icon-btn" title="Map">⌖</button><button id="saveBtn" class="icon-btn" title="Save">◉</button><button id="menuBtn" class="icon-btn" title="Settings">☰</button></div>
+  </header>
+  <section class="status-left">
+    <div class="survivor-card"><div class="avatar">✦</div><div><b id="playerName">TRAILBLAZER</b><small>LEVEL <span id="level">01</span> · DAY <span id="day">01</span></small></div></div>
+    <div class="need"><div class="need-label"><span>VITALITY</span><b id="hpText">100</b></div><div class="bar"><i id="hpBar" class="health"></i></div></div>
+    <div class="need"><div class="need-label"><span>STAMINA</span><b id="stText">100</b></div><div class="bar"><i id="stBar" class="stamina"></i></div></div>
+    <div class="need"><div class="need-label"><span>NOURISHMENT</span><b id="foodText">100</b></div><div class="bar"><i id="foodBar" class="food"></i></div></div>
+    <div class="compass"><span>N</span><div class="compass-line"></div><small id="coords">X 000 · Z 000</small></div>
+  </section>
+  <section class="objective"><small>FIELD JOURNAL · FIRST STEPS</small><b id="objectiveTitle">A FRONTIER TO CALL HOME</b><span id="objectiveText">Gather wood and stone, then build your first shelter.</span><div class="objective-progress"><i id="objectiveBar"></i></div></section>
+  <div id="toast" class="toast"></div>
+  <div id="interactHint" class="interact-hint"></div>
+  <div class="bottom-left"><button id="bagBtn" class="round-action"><span>▣</span><small>PACK</small></button><button id="palBtn" class="round-action"><span>✦</span><small>YOUR PALS</small></button><button id="craftBtn" class="round-action"><span>⚒</span><small>CRAFT</small></button></div>
+  <div class="quickbar" id="quickbar"><div class="quick-label">QUICK ACCESS</div><button class="slot selected" data-item="palball"><span>◉</span><b>PAL ORB</b><small id="orbCount">5</small></button><button class="slot" data-item="axe"><span>⌁</span><b>FIELD AXE</b><small>TOOL</small></button><button class="slot" data-item="berry"><span>❋</span><b>WILD BERRY</b><small id="berryCount">0</small></button><button class="slot" data-item="build"><span>⌂</span><b>BUILD KIT</b><small id="buildCount">0</small></button></div>
+  <div class="mobile-controls"><div id="joystick" class="joystick"><div class="joy-knob"></div></div><button id="jumpBtn" class="mobile-action jump">↑<small>JUMP</small></button><button id="actionBtn" class="mobile-action action">✦<small>ACTION</small></button></div>
+  <div class="right-actions"><button id="cameraBtn" class="mini-action">◉<small>CAMERA</small></button><button id="rideBtn" class="mini-action">↗<small>RIDE</small></button></div>
+  <div id="modalRoot"></div>
+  <div class="crosshair">+</div>
+  <script src="game.js"></script>
+</body></html>
