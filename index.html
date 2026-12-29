@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#101a19" />
+  <title>PAL FRONTIER — Wilds of Aster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {"imports":{"three":"https://unpkg.com/three@0.162.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="world" aria-label="PAL FRONTIER 3D game world"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><div><b>PAL <i>FRONTIER</i></b><small>WILDS OF ASTER · SEASON 01</small></div></div>
+      <div class="top-center"><span class="location-pin">⌖</span><div><b id="location-name">THE GREENWARD</b><small id="weather-line">CLEAR SKIES · 21°C</small></div></div>
+      <div class="top-right"><div class="clock"><small>LOCAL TIME</small><b id="clock">08:00</b></div><button id="map-button" class="icon-button" title="Map (M)"><svg viewBox="0 0 24 24"><path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20zM8.5 4v13.5m7-11V20"/></svg></button><button id="pause-button" class="icon-button" title="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></svg></button></div>
+    </header>
+    <section class="mission-card"><div class="mission-label"><span class="live-dot"></span> FRONTIER LOG</div><b id="quest-title">A NEW BEGINNING</b><div id="quest-description">Gather wood and stone to establish your camp.</div><div class="quest-progress"><span id="quest-fill"></span></div><small id="quest-count">WOOD 0 / 6 · STONE 0 / 4</small></section>
+    <div class="right-rail"><div class="day-card"><span class="sun-icon">◒</span><div><small>DAY</small><b id="day-number">01</b></div></div><div class="mini-map-wrap"><canvas id="mini-map" width="164" height="164"></canvas><span class="map-north">N</span><div class="map-label">ASTER ISLAND</div></div><div class="weather-chip"><span id="weather-icon">☀</span><small id="weather-name">CLEAR</small></div></div>
+    <div class="interaction" id="interaction"><span class="keycap">E</span><span id="interaction-text">Interact</span></div>
+    <div class="center-notice" id="notice"></div>
+    <div class="crosshair"><span></span><span></span></div>
+    <div class="player-status"><div class="status-row"><div class="status-name"><i class="status-diamond"></i><b>RANGER</b><span>LV <b id="level">01</b></span></div><div class="xp-track"><i id="xp-fill"></i></div></div><div class="vitals"><div class="vital"><span class="vital-icon health-icon">+</span><div class="vital-track"><i id="health-fill"></i></div><b id="health-value">100</b></div><div class="vital"><span class="vital-icon food-icon">◇</span><div class="vital-track"><i id="food-fill"></i></div><b id="food-value">100</b></div><div class="vital"><span class="vital-icon stamina-icon">ϟ</span><div class="vital-track"><i id="stamina-fill"></i></div><b id="stamina-value">100</b></div></div></div>
+    <div class="quick-info"><div class="coins"><span class="coin-icon">◉</span><b id="coins">120</b><small>CHITS</small></div><div class="pal-follow" id="pal-follow"><span class="pal-orb"></span><div><small>PARTNER</small><b id="partner-name">NONE</b></div><span class="pal-level" id="partner-level">—</span></div></div>
+    <div class="hotbar-area"><div class="hotbar-hint"><span>QUICK SLOTS</span><span>1—6 SELECT</span></div><div class="hotbar" id="hotbar"></div></div>
+    <div class="controls-hint"><kbd>WASD</kbd> MOVE <kbd>SHIFT</kbd> SPRINT <kbd>SPACE</kbd> DODGE <kbd>F</kbd> USE TOOL</div>
+    <div class="toast-stack" id="toast-stack"></div>
+    <div class="overlay" id="panel-overlay"><section class="panel" id="panel"><button class="panel-close" id="panel-close">×</button><div class="panel-content" id="panel-content"></div></section></div>
+    <div class="overlay pause-overlay" id="pause-overlay"><section class="pause-card"><div class="eyebrow">ASTER FRONTIER INITIATIVE</div><h1>Take a breath,<br><i>Ranger.</i></h1><p>The wilds will be waiting when you're ready.</p><div class="pause-actions"><button class="primary-button" id="resume-button">BACK TO THE WILDS <span>→</span></button><button class="text-button" id="save-button">SAVE FIELD RECORD</button></div><small>WASD move · E interact · Q capture · F ability · B build · C craft · M map</small></section></div>
+    <div class="touch-controls"><button data-touch="forward">▲</button><div><button data-touch="left">◀</button><button data-touch="back">▼</button><button data-touch="right">▶</button></div><div class="touch-actions"><button data-action="interact">E</button><button data-action="capture">Q</button><button data-action="ability">F</button></div></div>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
