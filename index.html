@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101c22" />
+  <title>Pal Frontier — Wilds of Asteria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}</script>
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+  <main id="game" aria-label="Pal Frontier survival game">
+    <canvas id="world"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Pal Frontier home"><span class="brand-mark">P</span><span>PAL <b>FRONTIER</b><small>WILDS OF ASTERIA</small></span></a>
+      <div class="location"><span class="pin">⌖</span><span id="biome-name">Verdant Reach</span><i></i><span id="weather-name">CLEAR SKIES</span></div>
+      <div class="top-actions"><div class="day-pill"><span>DAY</span><b id="day-count">01</b></div><button id="save-btn" class="icon-btn" aria-label="Save game" title="Save game">▣</button><button id="help-btn" class="icon-btn" aria-label="Controls" title="Controls">?</button></div>
+    </header>
+    <section class="vitals" aria-label="Survival status">
+      <div class="vital-row"><span class="vital-icon heart">✦</span><div class="vital-track"><div id="health-fill" class="vital-fill health-fill"></div></div><b id="health-text">100</b></div>
+      <div class="vital-row"><span class="vital-icon food">◒</span><div class="vital-track"><div id="hunger-fill" class="vital-fill hunger-fill"></div></div><b id="hunger-text">100</b></div>
+      <div class="vital-row"><span class="vital-icon water">◆</span><div class="vital-track"><div id="thirst-fill" class="vital-fill thirst-fill"></div></div><b id="thirst-text">100</b></div>
+      <div class="level-line"><span>EXPLORER</span><div><i id="xp-fill"></i></div><b id="level-text">LV 01</b></div>
+    </section>
+    <aside class="quest-card"><div class="quest-kicker"><span class="quest-dot"></span> FIELD NOTES <span id="quest-count">01 / 04</span></div><b id="quest-title">A new beginning</b><p id="quest-desc">Gather wood and stone to prepare your first camp.</p><div class="quest-progress"><i id="quest-progress"></i></div></aside>
+    <div class="compass" id="compass"><span>N</span><div class="compass-line"></div><small id="heading">000°</small></div>
+    <div class="interaction" id="interaction" hidden><kbd>E</kbd><span id="interaction-label">Gather materials</span></div>
+    <div class="toast" id="toast" aria-live="polite"></div>
+    <section class="hotbar" aria-label="Quick slots">
+      <div class="slot active" data-slot="1"><kbd>1</kbd><span class="slot-glyph pick">⌁</span><small>STONE PICK</small><i></i></div>
+      <div class="slot" data-slot="2"><kbd>2</kbd><span class="slot-glyph axe">⌁</span><small>FIELD AXE</small><i></i></div>
+      <div class="slot" data-slot="3"><kbd>3</kbd><span class="slot-glyph rod">⌁</span><small>FISHING ROD</small><i></i></div>
+      <div class="slot" data-slot="4"><kbd>4</kbd><span class="slot-glyph orb">◉</span><small>PAL SPHERE</small><i></i><em id="sphere-count">0</em></div>
+      <div class="slot" data-slot="5"><kbd>5</kbd><span class="slot-glyph meal">◉</span><small>WILD BERRIES</small><i></i><em id="berry-count">0</em></div>
+      <div class="hotbar-hint">WASD MOVE <span>•</span> MOUSE LOOK <span>•</span> E INTERACT <span>•</span> F USE</div>
+    </section>
+    <section class="status-pills"><div><span class="resource wood">▰</span><b id="wood-count">0</b><small>WOOD</small></div><div><span class="resource stone">◆</span><b id="stone-count">0</b><small>STONE</small></div><div><span class="resource ore">⬡</span><b id="ore-count">0</b><small>ORE</small></div><div><span class="resource coin">●</span><b id="coin-count">30</b><small>COINS</small></div></section>
+    <nav class="side-nav" aria-label="Game menus"><button data-panel="bag"><span>▤</span>BAG<kbd>I</kbd></button><button data-panel="craft"><span>⚒</span>CRAFT<kbd>C</kbd></button><button data-panel="pals"><span>♧</span>PALS<kbd>J</kbd></button><button data-panel="map"><span>⌖</span>MAP<kbd>M</kbd></button></nav>
+    <div class="aim" id="aim"><i></i><b></b></div>
+    <div class="panel-scrim" id="panel-scrim" hidden></div>
+    <section class="game-panel" id="game-panel" hidden aria-live="polite"></section>
+    <section class="modal" id="modal" hidden></section>
+    <div class="start-screen" id="start-screen"><div class="start-card"><div class="start-emblem">PF</div><div class="eyebrow">A SURVIVAL JOURNEY</div><h1>THE WILD IS<br><em>YOURS TO FIND.</em></h1><p>Build a home at the edge of the frontier. Find your first Pal. Make this untamed world yours.</p><button id="start-btn" class="primary-btn">ENTER THE FRONTIER <span>→</span></button><div class="start-foot"><span>WASD</span> MOVE <i></i><span>F</span> ACTION <i></i><span>E</span> INTERACT</div></div><div class="start-location">ASTERIA CONTINENT <span>•</span> FRONTIER 07</div></div>
+    <div class="mobile-controls" id="mobile-controls"><div class="mobile-stick" id="move-stick"><i></i></div><button id="mobile-action">E</button><button id="mobile-use">F</button></div>
+  </main>
+</body>
+</html>
