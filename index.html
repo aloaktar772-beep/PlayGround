@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Wildspire Frontier</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#071421;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 3px #000}
+#top{position:absolute;top:20px;left:20px;display:flex;gap:10px;align-items:flex-start}
+.panel{background:linear-gradient(135deg,#10253ce8,#09131de8);border:1px solid #a4d3ed55;border-radius:14px;backdrop-filter:blur(8px);box-shadow:0 8px 25px #0008}
+#status{width:210px;padding:12px}
+#status h2{font-size:13px;margin:0 0 8px;color:#bae7ff;letter-spacing:1.5px} 
+.bar{height:10px;background:#1b2630;border-radius:8px;overflow:hidden;margin:5px 0}.bar i{height:100%;display:block;border-radius:8px}.hp i{background:linear-gradient(90,#ff4e6a,#ff9d72)}.xp i{background:linear-gradient(90,#61b8ff,#8deeff)}
+.stats{display:flex;justify-content:space-between;font-size:11px;color:#cddbea}
+#quest{position:absolute;right:20px;top:20px;width:245px;padding:13px 14px}.eyebrow{font-size:10px;letter-spacing:1.6px;color:#ffcf65;font-weight:800}.quest-title{font-size:14px;margin:5px 0 2px}.quest-sub{font-size:11px;color:#c8d6e3}
+#minimap{position:absolute;right:24px;bottom:24px;width:150px;height:150px;border-radius:50%;overflow:hidden;border:3px solid #c1dded99}.mapdot{position:absolute;border-radius:50%;width:8px;height:8px;left:71px;top:71px;background:#fff;box-shadow:0 0 0 3px #4d83ab}
+#crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:1px solid #fff9;border-radius:50%;opacity:.7}
+#crosshair:after,#crosshair:before{content:"";position:absolute;background:#fff9}.crosshair:after{}
+#action{position:absolute;left:50%;bottom:115px;transform:translateX(-50%);padding:8px 12px;border-radius:20px;background:#07131cd9;font-size:12px;display:none}.key{display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid #b9daee;border-radius:6px;margin-right:5px;background:#ffffff18;font-weight:bold}
+#controls{position:absolute;left:20px;bottom:20px;display:flex;gap:8px}.control{pointer-events:auto;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:#10283aa6;border:1px solid #a9d8e699;font-weight:800;user-select:none;font-size:13px}.control:active{background:#3a718e}.shoot{position:absolute;right:185px;bottom:24px;width:72px;height:72px;border-radius:50%;border:2px solid #ffe08a;background:#704f1bd9;font-size:26px}.capture{position:absolute;right:102px;bottom:108px;width:62px;height:62px;border-radius:50%;border:2px solid #7de2c2;background:#17645ba6;font-size:22px}
+#joystick{position:absolute;left:20px;bottom:20px;width:115px;height:115px;border-radius:50%;border:2px solid #b7d8e733;display:none;pointer-events:auto;background:#10283a55}#stick{position:absolute;width:46px;height:46px;border-radius:50%;left:34px;top:34px;background:#c9e6ef99;border:2px solid #e8fbff}
+#toast{position:absolute;left:50%;top:90px;transform:translateX(-50%) translateY(-20px);padding:9px 16px;border-radius:20px;background:#10334edb;border:1px solid #89cfff77;opacity:0;transition:.25s;font-size:12px}#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#start{position:fixed;inset:0;background:linear-gradient(150deg,#071b31d9,#061016ed),radial-gradient(circle at 70% 35%,#2a7d8d55,transparent 30%);display:grid;place-items:center;z-index:5}#card{text-align:center;width:min(520px,calc(100% - 36px));padding:38px 28px}.logo{font-size:clamp(35px,7vw,70px);line-height:.85;margin:0 0 12px;letter-spacing:-3px}.logo b{color:#78d7c2}.logo span{display:block;font-size:.38em;letter-spacing:10px;color:#f7d77a;margin-top:15px}.tag{color:#bdd1dc;margin:18px 0 25px;font-size:13px}button{font:inherit}#play{pointer-events:auto;width:180px;height:48px;border:0;border-radius:24px;background:linear-gradient(135deg,#77d2ba,#4faaa7);color:#06202a;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 8px 30px #62baa766}#play:active{transform:scale(.97)}
+@media(pointer:fine){#joystick{display:none!important}.control{display:none}.shoot{display:none}.capture{display:none}}@media(pointer:coarse){#minimap{width:120px;height:120px}.mapdot{left:56px;top:56px}#joystick{display:block}}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"><div id="top"><div id="status" class="panel"><h2>RANGER · LV. <span id="lvl">7</span></h2><div class="stats"><span>VITALITY</span><span id="hptext">100 / 100</span></div><div class="bar hp"><i id="hpf" style="width:100%"></i></div><div class="stats"><span>SHARDS</span><span id="shards">0</span></div><div class="bar xp"><i id="xpf" style="width:35%"></i></div></div></div>
+<div id="quest" class="panel"><div class="eyebrow">FIELD OBJECTIVE</div><div class="quest-title">Tame the wildlings</div><div class="quest-sub" id="questsub">Capture 3 creatures · <b id="qcount">0/3</b></div></div>
+<div id="minimap" class="panel"><canvas id="map" width="150" height="150"></canvas><i class="mapdot"></i></div><div id="crosshair"></div><div id="action"><span class="key">E</span><span id="actiontext">Interact</span></div><div id="toast">Captured!</div>
+<div id="joystick"><div id="stick"></div></div><button id="dash" class="control shoot">✦</button><button id="ball" class="control capture">◉</button>
+</div>
+<div id="start"><div id="card" class="panel"><h1 class="logo">WILD<b>SPIRE</b><span>FRONTIER</span></h1><p class="tag">Explore a living wildland. Collect strange companions. Outrun the horned raiders.</p><button id="play">ENTER WORLD</button></div></div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),map=document.getElementById('map'),mctx=map.getContext('2d');
+let W,H,DPR=1;function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+const keys={},mouse={x:0,y:0,down:false};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});addEventListener('keyup',e=>keys[e.key.toLower()] = false);
+canvas.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});canvas.addEventListener('mousedown',()=>mouse.down=true);addEventListener('mouseup',()=>mouse.down=false);
+let active=false,last=0,t=0;const world={w:2200,h:2200};
+const player={x:1100,y:1100,r:15,hp:100,max:100,spd:210,angle:0,flash:0,inv:0,balls:8,shards:0,captures:0};
+const cam={x:player.x,y:player.y};
+const creatures=[],projectiles=[],effects=[];
+const names=['Spriggle','Embercub','Pebblit','Mossfang','Glowhorn','Frostling'];
+function rand(a,b){return a+Math.random()*(b-a)}
+for(let i=0;i<34;i++){let type=i%6;creatures.push({x:rand(150,2050),y:rand(150,2050),r:13+(type%3)*3,type,hp:45+type*12,max:45+type*12,angle:rand(0,6.28),cool:rand(0,2),captured:false,owned:false})}
+for(let i=0;i<16;i++){creatures.push({x:rand(150,2050),y:rand(150,2050),r:16,type:6,hp:75,max:75,angle:rand(0,6.28),cool:rand(0,2),captured:false,enemy:true})}
+const trees=[];for(let i=0;i<110;i++)trees.push({x:rand(80,2120),y:rand(80,2120),r:rand(18,35),hue:rand(95,145)});
+const rocks=[];for(let i=0;i<55;i++)rocks.push({x:rand(100,2100),y:rand(100,2100),r:rand(8,24)});
+function sx(v){return v-cam.x+W/2}function sy(v){return v-cam.y+H/2}
+function toast(s){let el=document.getElementById('toast');el.textContent=s;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1400)}
+function screenToWorld(x,y){return{x:x-W/2+cam.x,y:y-H/2+cam.y}}
+function interact(){let target=null,best=999;for(const c of creatures)if(!c.owned&&!c.captured&&c.enemy===undefined){let d=Math.hypot(c.x-player.x,c.y-player.y);if(d<65&&d<best){target=c;best=d}}if(target&&player.balls>0){player.balls--;let chance=target.hp/target.max<.55?.78:.32;if(Math.random()<chance){target.captured=true;target.owned=true;target.enemy=false;player.captures++;document.getElementById('qcount').textContent=Math.min(player.captures,3)+'/'+3;toast('Captured '+names[target.type]+'!');effects.push({type:'ring',x:target.x,y:target.y,life:1})}else toast('Capture missed!')}}
+function shoot(){const w=screenToWorld(mouse.x||W/2,mouse.y||H/2);let a=Math.atan2(w.y-player.y,w.x-player.x);projectiles.push({x:player.x+Math.cos(a)*25,y:player.y+Math.sin(a)*25,vx:Math.cos(a)*650,vy:Math.sin(a)*650,life:1.1,damage:20})}
+let lastShot=0;
+function update(dt){if(!active)return;t+=dt;player.inv=Math.max(0,player.inv-dt);player.flash=Math.max(0,player.flash-dt);let dx=0,dy=0;if(keys.w||keys.arrowup)dy--;if(keys.s||keys.arrowdown)dy++;if(keys.a||keys.arrowleft)dx--;if(keys.d||keys.arrowright)dx++;if(joy.active){dx=joy.x;dy=joy.y}let l=Math.hypot(dx,dy);if(l>0){dx/=Math.max(1,l);dy/=Math.max(1,l);player.x+=dx*player.spd*dt;player.y+=dy*player.spd*dt}player.x=Math.max(25,Math.min(world.w-25,player.x));player.y=Math.max(25,Math.min(world.h-25,player.y));
+if(mouse.down&&(t-lastShot>.22)){shoot();lastShot=t}
+cam.x+=(player.x-cam.x)*Math.min(1,dt*5);cam.y+=(player.y-cam.y)*Math.min(1,dt*5);
+for(const c of creatures){
+ if(c.captured||c.owned)continue;
+ c.cool-=dt;
+ let d=Math.hypot(player.x-c.x,player.y-c.y);
+ if(!c.enemy){
+  c.angle+=rand(-.5,.5)*dt;
+  if(d<170){c.angle=Math.atan2(player.y-c.y,player.x-c.x);c.x+=Math.cos(c.angle)*28*dt;c.y+=Math.sin(c.angle)*28*dt}
+  else if(Math.random()<dt*.25){c.angle+=rand(-1,1)}
+  c.x+=Math.cos(c.angle)*8*dt;c.y+=Math.sin(c.angle)*8*dt;
+ }else if(d<420){
+  c.angle=Math.atan2(player.y-c.y,player.x-c.x);
+  c.x+=Math.cos(c.angle)*(d<90?25:35)*dt;c.y+=Math.sin(c.angle)*(d<90?25:35)*dt;
+  if(d<125&&c.cool<=0&&player.inv<=0){
+   player.hp-=8;player.inv=.7;c.cool=1.2;
+   document.getElementById('hpf').style.width=(player.hp/player.max*100)+'%';
+   document.getElementById('hptext').textContent=Math.max(0,player.hp)+' / '+player.max;
+  }
+ }
+ c.x=Math.max(30,Math.min(world.w-30,c.x));c.y=Math.max(30,Math.min(world.h-30,c.y));
+}
+for(let i=projectiles.length-1;i>=0;i--){let p=projectiles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0){projectiles.splice(i,1);continue}for(const c of creatures){if(c.captured||c.owned)continue;if(Math.hypot(p.x-c.x,p.y-c.y)<c.r+5){c.hp-=p.damage;p.vx=-p.vx;p.vy=-p.vy;p.life=0;if(c.hp<=0){c.captured=true;player.shards+=c.enemy?3:1;document.getElementById('shards').textContent=player.shards;effects.push({type:'spark',x:c.x,y:c.y,life:1})}break}}if(p.life<=0)projectiles.splice(i,1)}
+for(let i=effects.length-1;i>=0;i--){effects[i].life-=dt;if(effects[i].life<=0)effects.splice(i,1)}
+let owned=creatures.filter(c=>c.owned)[0];if(owned){owned.x+=(player.x-Math.cos(player.angle)*45-owned.x)*dt*3;owned.y+=(player.y-Math.sin(player.angle)*45-owned.y)*dt*3}
+if(player.hp<=0){active=false;toast('Overrun! Refilling vitality');setTimeout(()=>{player.hp=100;document.getElementById('hpf').style.width='100%';document.getElementById('hptext').textContent='100 / 100';active=true},900)}
+let nearest=999,near=null;for(const c of creatures)if(!c.owned&&!c.captured&&!c.enemy){let d=Math.hypot(c.x-player.x,c.y-player.y);if(d<nearest){nearest=d;near=c}}let action=document.getElementById('action');action.style.display=nearest<70?'block':'none';if(nearest<70)document.getElementById('actiontext').textContent='TAME · '+names[near.type];}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#77a85a';ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(W/2-cam.x,H/2-cam.y);
+// world grid / grass
+ctx.fillStyle='#79b05e';ctx.fillRect(0,0,world.w,world.h);ctx.strokeStyle='#75a858';ctx.lineWidth=1;for(let x=0;x<world.w;x+=55){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,world.h);ctx.stroke()}for(let y=0;y<world.h;y+=55){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(world.w,y);ctx.stroke()}
+// path
+ctx.strokeStyle='#c1b681';ctx.lineCap='round';ctx.lineWidth=110;ctx.beginPath();ctx.moveTo(0,1130);ctx.bezierCurveTo(500,980,850,1260,1180,1090);ctx.bezierCurveTo(1500,930,1800,1150,2200,980);ctx.stroke();ctx.strokeStyle='#d1c78e';ctx.lineWidth=85;ctx.stroke();
+// ponds
+ctx.fillStyle='#4d9aa5';ctx.beginPath();ctx.ellipse(1670,520,210,130,0.3,0,6.28);ctx.fill();ctx.strokeStyle='#8ed0c2';ctx.lineWidth=6;ctx.stroke();
+for(const r of rocks){ctx.fillStyle='#84938f';ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,6.28);ctx.fill();ctx.fillStyle='#aeb8a8';ctx.beginPath();ctx.arc(r.x-r.r*.2,r.y-r.r*.25,r.r*.55,0,6.28);ctx.fill()}
+for(const tr of trees){ctx.fillStyle='#6a4b32';ctx.fillRect(tr.x-7,tr.y+10,14,28);ctx.fillStyle='#3f7042';ctx.beginPath();ctx.arc(tr.x,tr.y,tr.r,0,6.28);ctx.fill();ctx.fillStyle='#77a94f';ctx.beginPath();ctx.arc(tr.x-tr.r*.3,tr.y-tr.r*.25,tr.r*.7,0,6.28);ctx.fill();ctx.fillStyle='#91bd60';ctx.beginPath();ctx.arc(tr.x-tr.r*.12,tr.y-tr.r*.48,tr.r*.42,0,6.28);ctx.fill()}
+for(const c of creatures){if(c.captured&&!c.owned)continue;drawCreature(c)}
+for(const p of projectiles){ctx.fillStyle='#ffe991';ctx.beginPath();ctx.arc(p.x,p.y,5,0,6.28);ctx.fill();ctx.fillStyle='#fff5';ctx.beginPath();ctx.arc(p.x,p.y,10,0,6.28);ctx.fill()}
+for(const e of effects){ctx.globalAlpha=e.life;ctx.strokeStyle=e.type==='ring'?'#8fffe0':'#ffe493';ctx.lineWidth=5;ctx.beginPath();ctx.arc(e.x,e.y,(1-e.life)*70,0,6.28);ctx.stroke();ctx.globalAlpha=1}
+ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.angle);ctx.fillStyle=player.inv>0?'#ffbda0':'#426f95';ctx.beginPath();ctx.ellipse(0,0,15,11,0,0,6.28);ctx.fill();ctx.fillStyle='#d6a76d';ctx.beginPath();ctx.arc(8,0,8,0,6.28);ctx.fill();ctx.fillStyle='#293a47';ctx.fillRect(-10,-15,15,7);ctx.restore();ctx.restore();drawMap();}
+function drawCreature(c){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.angle);let col=c.enemy?'#8d3d47':['#87cf62','#eb9157','#9eaeb8','#b1a065','#d98a96','#83bdc9'][c.type];ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(0,0,c.r,c.r*.75,0,0,6.28);ctx.fill();ctx.fillStyle=c.enemy?'#572831':'#4d7a45';ctx.beginPath();ctx.arc(c.r*.55,0,c.r*.55,0,6.28);ctx.fill();ctx.fillStyle='#18262d';ctx.beginPath();ctx.arc(c.r*.72,-3,2,0,6.28);ctx.fill();if(c.type===4||c.enemy){ctx.fillStyle='#d5c276';ctx.beginPath();ctx.moveTo(-2,-c.r*.7);ctx.lineTo(7,-c.r*1.5);ctx.lineTo(12,-c.r*.5);ctx.fill()}ctx.restore();if(c.hp<c.max&&c.hp>0){ctx.fillStyle='#1b2328';ctx.fillRect(c.x-c.r,c.y-c.r-9,c.r*2,4);ctx.fillStyle=c.enemy?'#dc5d64':'#82c66a';ctx.fillRect(c.x-c.r+1,c.y-c.r-8,(c.r*2-2)*c.hp/c.max,2)}}
+function drawMap(){mctx.clearRect(0,0,150,150);mctx.fillStyle='#769d55';mctx.fillRect(0,0,150,150);mctx.fillStyle='#4d9aa5';mctx.beginPath();mctx.ellipse(114,35,15,9,.3,0,6.28);mctx.fill();mctx.fillStyle='#bbae78';mctx.fillRect(0,78,150,18);mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(player.x/world.w*150,player.y/world.h*150,4,0,6.28);mctx.fill();mctx.fillStyle='#d85c66';for(const c of creatures)if(c.enemy&&!c.captured){mctx.beginPath();mctx.arc(c.x/world.w*150,c.y/world.h*150,2,0,6.28);mctx.fill()}}
+function loop(now){let dt=Math.min(.033,(now-last)/1000||0);last=now;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+document.getElementById('play').addEventListener('click',()=>{document.getElementById('start').style.display='none';active=true;toast('Find and tame wildlings')});
+const joy={active:false,x:0,y:0,id:null};const stick=document.getElementByById('stick'),j=document.getElementById('joystick');j.addEventListener('pointerdown',e=>{joy.active=true;joy.id=e.pointerId;j.setPointerCapture(e.pointerId);moveJoy(e)});j.addEventListener('pointermove',e=>{if(joy.active&&e.pointerId===joy.id)moveJoy(e)});j.addEventListener('pointerup',()=>{joy.active=false;joy.x=0;joy.y=0;stick.style.transform='translate(0,0)'});function moveJoy(e){let r=j.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),l=Math.hypot(x,y),m=38;if(l>m){x=x/l*m;y=y/l*m}stick.style.transform=`translate(${x}px,${y}px)`;joy.x=x/m;joy.y=y/m}
+document.getElementById('dash').addEventListener('pointerdown',shoot);document.getElementById('ball').addEventListener('pointerdown',interact);</script>
+</body></html>
